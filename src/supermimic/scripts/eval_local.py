@@ -128,7 +128,7 @@ def main():
   if args.video:
     summary["video_sha256"] = hashlib.sha256(args.video.read_bytes()).hexdigest()
     summary["video"] = str(args.video)
-    args.video.with_suffix(".recording.json").write_text(
+    args.output.with_suffix(".recording.json").write_text(
       json.dumps(
         {
           "physics_dt_s": 0.005,
