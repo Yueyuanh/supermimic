@@ -6,3 +6,5 @@
 
 The package also exposes `src/supermimic/scripts/record_reference.py` for kinematic
 reference videos and local `play.py --checkpoint-file ... --motion-file ...` playback.
+
+- `src/supermimic/scripts/eval_local.py`: fixed-seed, nominal per-clip actor rollout, CSV/JSON and optional synchronized video; stops and records early failure.
