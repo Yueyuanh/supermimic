@@ -33,8 +33,8 @@ def prepare_run(args, task_id):
     (root / name).mkdir(parents=True, exist_ok=True)
   args.runner.log_dir = str(root)
   args.env.scene.num_envs = args.num_envs
-  dump_yaml(root / "config/env.yaml", args.env)
-  dump_yaml(root / "config/agent.yaml", args.runner)
+  dump_yaml(root / "config/env.yaml", asdict(args.env))
+  dump_yaml(root / "config/agent.yaml", asdict(args.runner))
   (root / "config/runner.json").write_text(
     json.dumps({"runner_cfg": asdict(args.runner)}, indent=2) + "\n"
   )
@@ -71,7 +71,7 @@ def prepare_run(args, task_id):
     "python": platform.python_version(),
     "packages": {
       name: importlib.metadata.version(name)
-      for name in ["torch", "mujoco", "mujoco-warp", "warp-lang"]
+      for name in ["torch", "mujoco-core", "mujoco-warp", "warp-lang"]
     },
     "torch_cuda": torch.version.cuda,
     "gpu": torch.cuda.get_device_name() if torch.cuda.is_available() else None,

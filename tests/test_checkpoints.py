@@ -57,3 +57,23 @@ def test_checkpoint_restores_parameters_optimizer_and_iteration(tmp_path):
   fresh.cfg.actor_obs = "proprio"
   with pytest.raises(ValueError, match="semantics"):
     load_checkpoint(fresh, path)
+
+
+def test_prepare_run_writes_effective_configuration(tmp_path, monkeypatch):
+  from supermimic.runners import run_record
+  from supermimic.scripts.train import TrainConfig
+
+  monkeypatch.setattr(
+    run_record,
+    "git",
+    lambda *args, **kwargs: "" if args[0] == "status" else "test-commit",
+  )
+  args = TrainConfig.from_task("Mjlab-Tracking-Flat-Pikachu-V038-SuperMimic-GenCoord")
+  args.run_dir = str(tmp_path / "2-smoke" / "run")
+  args.num_envs = 4
+  root, metadata = run_record.prepare_run(args, "test")
+  assert metadata["packages"]["mujoco-core"]
+  assert (root / "config/env.yaml").exists()
+  assert (root / "config/agent.yaml").exists()
+  with pytest.raises(FileExistsError):
+    run_record.prepare_run(args, "test")

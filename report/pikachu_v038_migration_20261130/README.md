@@ -86,3 +86,5 @@ uv run python src/supermimic/scripts/play.py Mjlab-Tracking-Flat-Pikachu-V038-Su
 参考视频使用原生 MuJoCo renderer 直接回放 qpos，以验证数据；不冒充 ManagerBasedRlEnv 的闭环评估。
 新研究 viewer 尚未完成旧 mjlab 专属 Controlled push/弹丸接口适配，不宣称通过该门禁或可部署。
 本轮不做 full、模型晋级或实机控制；按用户要求仅验证两个样本。
+
+源 URDF 保留上游空行中的尾随空格，以维持源字节和 SHA-256；`git diff --check` 的对应告警为来源保真例外。新增 Python/文档没有该问题。
