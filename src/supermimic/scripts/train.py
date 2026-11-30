@@ -29,6 +29,9 @@ class TrainConfig:
   device: str | None = None
   registry_name: str | None = "supermimic/wandb-registry-motions/lafan_run1_subject5"
   motion_file: str | None = None
+  run_dir: str | None = None
+  base_commit: str | None = None
+  spec_read: tuple[str, ...] = ()
 
   @staticmethod
   def from_task(task_id: str) -> "TrainConfig":
@@ -82,18 +85,37 @@ def main() -> None:
     "external" if args.runner.sampling_mode == "return" else args.runner.sampling_mode
   )
 
-  env = create_env(args.env, args.num_envs, device)
+  root = meta = None
+  if args.run_dir:
+    from supermimic.runners.run_record import prepare_run
 
-  # Init Runner
-  runner = SuperMimicRunner(
-    env=env,
-    cfg=args.runner,
-    task_id=chosen_task,
-    registry_name=args.registry_name,
-    device=device,
-  )
+    root, meta = prepare_run(args, chosen_task)
 
-  runner.run()
+  runner = None
+  try:
+    env = create_env(args.env, args.num_envs, device)
+
+    # Init Runner
+    runner = SuperMimicRunner(
+      env=env,
+      cfg=args.runner,
+      task_id=chosen_task,
+      registry_name=args.registry_name,
+      device=device,
+    )
+
+    runner.run()
+  except BaseException as error:
+    if root is not None:
+      from supermimic.runners.run_record import finish_run
+
+      finish_run(root, meta, runner, error)
+    raise
+  else:
+    if root is not None:
+      from supermimic.runners.run_record import finish_run
+
+      finish_run(root, meta, runner)
 
 
 if __name__ == "__main__":

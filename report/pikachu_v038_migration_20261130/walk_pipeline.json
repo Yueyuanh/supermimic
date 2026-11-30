@@ -1,0 +1,27 @@
+{
+  "task_id": "Mjlab-Tracking-Flat-Pikachu-V038-SuperMimic-GenCoord",
+  "num_envs": 4,
+  "zero_steps": 15,
+  "random_steps": 15,
+  "finite": true,
+  "sensor_max_abs_error": 9.5367431640625e-07,
+  "reward_max_abs_error": 2.9802322387695312e-08,
+  "shapes": {
+    "actor": [
+      4,
+      75
+    ],
+    "critic": [
+      4,
+      346
+    ],
+    "full_state": [
+      4,
+      59
+    ],
+    "goal": [
+      4,
+      550
+    ]
+  }
+}

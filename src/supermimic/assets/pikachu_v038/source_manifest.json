@@ -1,0 +1,41 @@
+{
+  "source_repository": "mjlab",
+  "source_commit": "52fb34a5a5e88ad73b104ef3ce3be0d1b5c59a94",
+  "source_root": "src/mjlab/asset_zoo/robots/pikachu/xmls/pikachu_v038",
+  "files": {
+    "crawl_pose.json": "8f868641839295cba9b2656425201600211f07b23fc07137e47e805c18f675b5",
+    "transition_motion_manifest.json": "31d3d71286ba930ac811abf8af8e8894fa5e2ea3b438c50e8ac49cd8794b18d4",
+    "geometry.json": "7ffd837cedff449d25bf878e8395d02bd5951dcc3cd146cf68d786a9f58dcb11",
+    "urdf/pikachu_v038.urdf": "4224a73d291b8df33ad76baf5362e7dd7cab21c2fb4e61b4c45457fbfbb0dea1",
+    "meshes/right_hip_pitch_link.STL": "f031e8dd3bfbb835279ad10001b004e76baf00a676baf0003ca405517bf236cd",
+    "meshes/left_hip_pitch_link.STL": "768393baf5a8ddc22e74b8d0a29ba396273d1e6e584e7141c77da54f002a7045",
+    "meshes/tail_pitch_link.STL": "aaf9b56d4622e3d979f9329026eb1710b2fdd2d8116131d3f84c3ffdeb18429c",
+    "meshes/right_elbow_link.STL": "84f5e959fa722768029948a7c154eddc0ce3771644269579d8cc24c5f8783a3a",
+    "meshes/right_ankle_link.STL": "0126c882d80d3590784b5f2d341f9b7a0496e7ead6bcabffa7400adbd313376a",
+    "meshes/left_elbow_link.STL": "e177ed7e8449d251b28c20d47236322d7066f71b438c3ca2d4a99432f27f1988",
+    "meshes/right_arm_roll_link.STL": "4c0da81acc654a339ec32a02e59b45d86df27a09844ca52bd389701807e88721",
+    "meshes/head_pitch_link.STL": "efc4801368ef43de887176915d134db1425232797a15d5adf87b2a365dd5298a",
+    "meshes/tail_yaw_link.STL": "6c47da384de6b29eedd6cb23428d0fd2cb1bbd75be7f14026477cfefb58bf4ed",
+    "meshes/left_hip_yaw_link.STL": "711bcd65a2e3091abfd882c1d261e0c0065dd1b3f090afffeea6aff1ccaff324",
+    "meshes/head_roll_link.STL": "604c4e355a5cc0690784384890a4c69ed795e2588c2d497f7779dd6762b33eeb",
+    "meshes/base_link.STL": "66d4c29fb3bc4b24d6040aaccae5ff3bc2ee8de5f5db09d4b48abce9f90b298d",
+    "meshes/right_hip_yaw_link.STL": "410d1accdfc90f36d7619b363cf28d8fbad8aa5ae9003e09315517f6b766966e",
+    "meshes/right_arm_yaw_link.STL": "54cb065864a3d66265c2afda03f5ee1de6eff8bf2a696db41429f8e4fee7e75c",
+    "meshes/right_hip_roll_link.STL": "f98b980a79e3db02e83ed39f15a4c99287eda6ead38701cc49688c2e5c1b71cd",
+    "meshes/left_knee_link.STL": "fad98f7dad9dc86ae0aefeaf9c843bc7de9f11434de3f00f1b48b152d9f66e2d",
+    "meshes/head_yaw_link.STL": "9194d63e67248e52eb279724f0e623cd91712f40e4b60710647bf9b50c8f5528",
+    "meshes/left_ankle_link.STL": "4e386dafa113b7c0974048afb81cba25580f3425e52d66b70366b38e605d2466",
+    "meshes/left_arm_pitch_link.STL": "c6fb269b873b5365c0596e3b447cfaf8f06bc7db67f9c66c5d40b8965cecb9d2",
+    "meshes/left_arm_roll_link.STL": "4a36b715c5e5b9e7e995f1028c7730d185b9af94ca23a5f8d8dbdb241cd5d9cf",
+    "meshes/right_knee_link.STL": "96f58a6c2cc0c0e101c10ab152ad13a3c5ec7864da797acb7ccbd35a54298979",
+    "meshes/left_arm_yaw_link.STL": "f748c072d4a07289684dd487dfebac492003f0612cb42798b4d924b8664e5548",
+    "meshes/right_arm_pitch_link.STL": "33e5db7c60f2f5c3ed4f3af1364a480df0309db4d48c20839209e308de69dca7",
+    "meshes/left_hip_roll_link.STL": "0ed6bbf872189c362352471fe23b1e783879a6d6f8fd268e7aa3501e24394cc1",
+    "mjcf/scene.xml": "d0c21015e40d98c545cc10a054ed0fbd747c71afa7dada1f5162d6131dea251e",
+    "mjcf/pikachu_v038.xml": "7fca6a539cc1673dc85654c23e48fa2da1f6ea55285974c56fd429b9027bf90f",
+    "mjcf/pikachu_v038_train.xml": "94797544cafc91bf8696909c64874b71850e722354f20104388edc05749aa6ca"
+  },
+  "transformations": [
+    "Original XML/URDF/meshes copied unchanged; runtime tail limit expanded for transition task in env factory."
+  ]
+}

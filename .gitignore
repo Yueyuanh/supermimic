@@ -218,3 +218,12 @@ __marimo__/
 **/logs/
 **/wandb/*
 **/artifacts/
+
+# Local motion data and training products
+/data/
+*.npz
+*.pt
+*.mp4
+
+!/scripts/build/
+!/scripts/build/*.py

@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import time
-from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import asdict, dataclass, field
 from datetime import datetime
 from pathlib import Path
@@ -23,7 +22,7 @@ from supermimic.learners.wm_learner import WorldModelLearner, WorldModelLearnerC
 from supermimic.models import Dynamics, MultiEncoderAE, build_mlp
 from supermimic.replay_buffer import FieldSpec, ReplayBuffer
 from supermimic.representations import StateRepresentation, create_representation
-from supermimic.runners.exporter import export_actor_as_onnx
+from supermimic.runners.checkpoints import load_checkpoint, save_checkpoint
 from supermimic.runners.reset_sampling import ReturnSampler, ReturnSamplerCfg
 from supermimic.sim_context import SimContext
 from supermimic.tasks.task_spec import (
@@ -36,7 +35,7 @@ from supermimic.utils.helpers import (
   unpack_obs_dims,
 )
 from supermimic.utils.logger import Logger
-from supermimic.utils.wandb_artifacts import download_model_dir, log_model_artifact
+from supermimic.utils.wandb_artifacts import download_model_dir
 
 if TYPE_CHECKING:
   from mjlab.rl import RslRlVecEnvWrapper
@@ -49,6 +48,8 @@ ActorCriticCfg = Annotated[
 
 @dataclass
 class SuperMimicRunnerCfg:
+  log_dir: str | None = None
+  resume_checkpoint: str | None = None
   wandb_project: str = "supermimic"
   run_name: str | None = None
   wandb_run_path: str | None = None
@@ -351,7 +352,14 @@ class SuperMimicRunner:
     raw_actions = actions.detach().clone()
     prev_action = self.action_manager.action.clone()
 
+    if not torch.isfinite(actions).all():
+      raise FloatingPointError("Non-finite actor action")
     next_obs, rewards, dones, extras = self.env.step(actions)
+    if (
+      not torch.isfinite(next_obs["full_state"]).all()
+      or not torch.isfinite(rewards).all()
+    ):
+      raise FloatingPointError("Non-finite simulation state or reward")
 
     truncated = extras.get(
       "time_outs",
@@ -386,6 +394,8 @@ class SuperMimicRunner:
 
   def _create_log_dir(self) -> Path:
     """Create and return a timestamped log directory."""
+    if self.cfg.log_dir is not None:
+      return Path(self.cfg.log_dir)
     timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
     log_dir = Path("logs", self.task_id, timestamp)
     log_dir.mkdir(parents=True, exist_ok=True)
@@ -421,6 +431,8 @@ class SuperMimicRunner:
     env_close_fn = getattr(self.env, "close", None)
     if env_close_fn:
       env_close_fn()
+    if self.logger.writer is not None:
+      self.logger.writer.close()
     wandb.finish()
 
   def _init_policy(self) -> None:
@@ -574,6 +586,9 @@ class SuperMimicRunner:
   def run(self) -> None:
     log_dir = self._create_log_dir()
     self._init_wandb(log_dir)
+    from torch.utils.tensorboard import SummaryWriter
+
+    self.logger.writer = SummaryWriter(str(log_dir / "tensorboard"))
 
     self.env.reset()
     self._seed_sim_history()
@@ -588,16 +603,19 @@ class SuperMimicRunner:
       * self.cfg.replay_ratio
     )
 
+    start_step = 0
+    if self.cfg.resume_checkpoint:
+      start_step = load_checkpoint(self, Path(self.cfg.resume_checkpoint))
+    self.start_iteration = start_step
+    self.last_iteration = start_step - 1
     num_collected_steps = 0
     start_time = time.time()
     wm_learn_time = 0.0
     policy_learn_time = 0.0
     loss_dict: dict[str, torch.Tensor] = {}
     log_count = 0
-    uploader = ThreadPoolExecutor(max_workers=1)
-    upload: Future | None = None
 
-    for step in range(self.cfg.max_iterations):
+    for step in range(start_step, self.cfg.max_iterations):
       num_collected_steps += self.step()
 
       for _ in range(should_train(step)):
@@ -647,34 +665,11 @@ class SuperMimicRunner:
         policy_learn_time = 0
         num_collected_steps = 0
 
-      if step % self.cfg.save_interval == 0:
-        assert wandb.run is not None  # _init_wandb ran before the loop
-        # The previous version must be logged before its files are overwritten.
-        if upload is not None:
-          upload.result()
-        world_model_path = str(log_dir / "world_model.pt")
-        actor_path = str(log_dir / "actor.pt")
-        torch.save(self._wm.bundle(), world_model_path)
-        torch.save(self.policy_learner.actor.state_dict(), actor_path)
-        checkpoint_files = [world_model_path, actor_path]
-        critic = getattr(self.policy_learner, "critic", None)
-        if critic is not None:
-          critic_path = str(log_dir / "critic.pt")
-          torch.save(critic.state_dict(), critic_path)
-          checkpoint_files.append(critic_path)
-        # Skip ONNX export on huge datasets.
-        if (
-          self._representation.actor_obs_mode == "proprio"
-          and self.motion.time_step_total <= 15_000
-        ):
-          checkpoint_files += export_actor_as_onnx(
-            actor=self.policy_learner.actor,
-            env=self.env.unwrapped,
-            path=str(log_dir),
-            run_name=wandb.run.name,
-            term_widths=self._representation.proprio_term_widths(self._num_actions),
-          )
-        upload = uploader.submit(log_model_artifact, checkpoint_files)
+      self.last_iteration = step
+      if step % self.cfg.save_interval == 0 or step == self.cfg.max_iterations - 1:
+        path = log_dir / "checkpoints" / f"model_{step}.pt"
+        digest = save_checkpoint(self, path, step)
+        self.last_checkpoint = (path, digest)
+        print(f"[CHECKPOINT] {path} sha256={digest}", flush=True)
 
-    uploader.shutdown()
     self._cleanup()

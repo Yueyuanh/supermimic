@@ -1,0 +1,108 @@
+{
+  "method": "GMR auto-calibration helpers + constrained mink IK",
+  "gmr_commit": "7e103a80accfbae915f4d5622f1fa304875add99",
+  "tpose_sha256": "769a38483419e7a78cf16705bc5f5c64d574d9636610432078e10a7340faf06c",
+  "robot_xml_sha256": "94797544cafc91bf8696909c64874b71850e722354f20104388edc05749aa6ca",
+  "calibration_sha256": "83d916ae74ca204593aa5d2cda7f3c159de7b2643b50399aa8d5af2753eba45c",
+  "root_scale": 0.23800000271272714,
+  "gmr_source_sha256": {
+    "general_motion_retargeting/motion_retarget.py": "810bed2ba003d1a9973a247a9027557f906ab10d0cb81dc58ee0c2e2120403b4",
+    "ik_config_manager/utils/compute_offsets.py": "af66011be4c17655cbdb7657deb3148ccdad05bbcab1be0a24118eff067e9102",
+    "ik_config_manager/utils/data_processor.py": "6330884977ddbe89713a22be5fe2509cf0ffd04ce04a2977027e7d57e3c82dec",
+    "ik_config_manager/utils/fk_solver.py": "577cf1d98e67b40ff4f16c5b1e86cc8e8ad3cfac25de7ea05019f9a746b69dff",
+    "ik_config_manager/utils/optimize_human_scale.py": "b55a8e961eaf3ef70b01da47d26c7418c04d0c0d060882605473f0dcb991a757",
+    "ik_config_manager/utils/quaternion_math.py": "3016ffdef46a259717f3235a00523751077482852f603e396c74ea7b1cb3f206"
+  },
+  "root_scale_method": "robot straight-leg ground height / human T-pose root height",
+  "joint_names": [
+    "left_arm_pitch_joint",
+    "left_arm_roll_joint",
+    "left_arm_yaw_joint",
+    "left_elbow_joint",
+    "right_arm_pitch_joint",
+    "right_arm_roll_joint",
+    "right_arm_yaw_joint",
+    "right_elbow_joint",
+    "left_hip_pitch_joint",
+    "left_hip_roll_joint",
+    "left_hip_yaw_joint",
+    "left_knee_joint",
+    "left_ankle_joint",
+    "right_hip_pitch_joint",
+    "right_hip_roll_joint",
+    "right_hip_yaw_joint",
+    "right_knee_joint",
+    "right_ankle_joint",
+    "head_pitch_joint",
+    "head_roll_joint",
+    "head_yaw_joint",
+    "tail_pitch_joint",
+    "tail_yaw_joint"
+  ],
+  "body_names": [
+    "base_link",
+    "left_arm_pitch_link",
+    "left_arm_roll_link",
+    "left_arm_yaw_link",
+    "left_elbow_link",
+    "right_arm_pitch_link",
+    "right_arm_roll_link",
+    "right_arm_yaw_link",
+    "right_elbow_link",
+    "left_hip_pitch_link",
+    "left_hip_roll_link",
+    "left_hip_yaw_link",
+    "left_knee_link",
+    "left_ankle_link",
+    "right_hip_pitch_link",
+    "right_hip_roll_link",
+    "right_hip_yaw_link",
+    "right_knee_link",
+    "right_ankle_link",
+    "head_pitch_link",
+    "head_roll_link",
+    "head_yaw_link",
+    "tail_pitch_link",
+    "tail_yaw_link"
+  ],
+  "clips": {
+    "walk1_subject1": {
+      "source_sha256": "4c9d591f323ffa660d9de6ef20c5d7077e66b2102a009feedf01afa22a6fbc73",
+      "output_sha256": "b0c90600c94cf9a600cce4a0d8be615d295d7642a0d5c84c6e67a50a27fdfcb6",
+      "source_frames": 180,
+      "frames": 299,
+      "fps": 50,
+      "duration_s": 5.98,
+      "joint_limit_violation_max_rad": 0.0,
+      "max_joint_speed_rad_s": 6.387796271483892,
+      "ground_shift_range_m": [
+        0.02531299405357678,
+        0.1657572043906072
+      ],
+      "transformations": [
+        "linear position/joint + quaternion SLERP resampling to 50Hz",
+        "per-frame collision-mesh minimum Z grounding; horizontal initial origin removed",
+        "central differences; angular velocities converted from local to world"
+      ]
+    },
+    "dance1_subject1": {
+      "source_sha256": "9a285b61bb0446aa4c919c62247ff895eb158bc693be3b7477d31ef070995d73",
+      "output_sha256": "581d33e5995862956f9cb8029a8af1f9ab315d78026d97c08571a5114949be1e",
+      "source_frames": 180,
+      "frames": 299,
+      "fps": 50,
+      "duration_s": 5.98,
+      "joint_limit_violation_max_rad": 0.0,
+      "max_joint_speed_rad_s": 5.06245219177621,
+      "ground_shift_range_m": [
+        0.02619161317375553,
+        0.14463184528881176
+      ],
+      "transformations": [
+        "linear position/joint + quaternion SLERP resampling to 50Hz",
+        "per-frame collision-mesh minimum Z grounding; horizontal initial origin removed",
+        "central differences; angular velocities converted from local to world"
+      ]
+    }
+  }
+}

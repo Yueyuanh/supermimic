@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import glob
+import json
 import os
 from dataclasses import dataclass
 from pathlib import Path
@@ -33,7 +34,8 @@ from supermimic.utils.wandb_artifacts import (
 
 @dataclass
 class PlayConfig:
-  wandb_path: str
+  wandb_path: str | None = None
+  checkpoint_file: str | None = None
   motion_file: str | None = None
   initial_task: Literal["motion", "velocity"] = "motion"
   """Task selected when the viewer opens. Switch live via the GUI dropdown."""
@@ -51,14 +53,31 @@ def play(task_id: str, cfg: PlayConfig) -> None:
   env_cfg.scene.num_envs = 1
   env_cfg.observations["actor"].enable_corruption = True
 
-  import wandb
+  payload = None
+  if cfg.checkpoint_file:
+    payload = torch.load(cfg.checkpoint_file, map_location=device, weights_only=False)
+    if payload["task_id"] != task_id:
+      raise ValueError("Checkpoint Task ID does not match")
+    runner_cfg = load_runner_cfg({"runner_cfg": payload["runner_cfg"]})
+    motion_artifacts = []
+    if cfg.motion_file is None:
+      raise ValueError("Local playback requires --motion-file")
+    record = Path(cfg.checkpoint_file).parent.parent / "config/env.yaml"
+    if not record.exists():
+      raise ValueError("Local checkpoint is missing its run configuration")
+    snapshot = json.loads((record.parent / "run.json").read_text())
+    env_cfg.seed = snapshot["seed"]
+    env_cfg.observations["actor"].enable_corruption = False
+  else:
+    import wandb
 
-  print(f"[INFO] Connecting to WandB run: {cfg.wandb_path}")
-  run = wandb.Api().run(cfg.wandb_path)
-  runner_cfg = load_runner_cfg(run.config)
+    if cfg.wandb_path is None:
+      raise ValueError("Provide --checkpoint-file or --wandb-path")
+    run = wandb.Api().run(cfg.wandb_path)
+    runner_cfg = load_runner_cfg(run.config)
+    motion_artifacts = [a for a in run.used_artifacts() if a.type == "motions"]
   check_representation_matches(task_id, runner_cfg.representation)
 
-  motion_artifacts = [a for a in run.used_artifacts() if a.type == "motions"]
   command_term = env_cfg.commands["motion"]
   assert isinstance(command_term, MotionCommandCfg)
   motion_names: list[str] = []
@@ -90,12 +109,19 @@ def play(task_id: str, cfg: PlayConfig) -> None:
   representation = wm.representation
   dynamics = wm.dynamics
 
-  model_dir = download_model_dir(run)
-  wm.load_bundle(torch.load(model_dir / "world_model.pt", map_location=device))
+  if payload is None:
+    model_dir = download_model_dir(run)
+    wm.load_bundle(torch.load(model_dir / "world_model.pt", map_location=device))
+  else:
+    wm.load_bundle(payload["world_model"])
   dynamics.eval()
 
   actor = build_actor(runner_cfg, wm, device)
-  actor.load_state_dict(torch.load(model_dir / "actor.pt", map_location=device))
+  actor.load_state_dict(
+    payload["actor"]
+    if payload is not None
+    else torch.load(model_dir / "actor.pt", map_location=device)
+  )
   actor.eval()
 
   wm_vis_model = create_wm_vis_model(env.unwrapped.sim.mj_model)

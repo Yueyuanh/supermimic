@@ -24,6 +24,7 @@ class Logger:
     self.max_episode_length = max_episode_length
     self.device = device
 
+    self.writer = None
     self.tot_timesteps = 0
     self.tot_time = 0.0
 
@@ -177,7 +178,13 @@ class Logger:
       row["Train/mean_reward"] = statistics.mean(self.rewbuffer)
       row["Train/mean_episode_length"] = statistics.mean(self.lenbuffer)
     row |= {k if "/" in k else f"Episode/{k}": v for k, v in extras.items()}
+    if not all(torch.isfinite(torch.as_tensor(v)).all() for v in row.values()):
+      raise FloatingPointError("Non-finite training metric")
     wandb.log(row, step=it)
+    if self.writer is not None:
+      for key, value in row.items():
+        self.writer.add_scalar(key, value, it)
+      self.writer.flush()
     print(
       self._build_console_log(
         it,
